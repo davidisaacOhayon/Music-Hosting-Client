@@ -1,17 +1,14 @@
 import type { IPCChannel } from "../ipcChannelRegister"
-import {ipcMain} from 'electron';
-import {httpRequestMedia} from '../../http-service/HttpService';
-import { MediaRequest, HttpMediaSearchResponse } from "../../../types";
+import {ipcMain, type IpcMainEvent} from 'electron';
+import {httpRequestMedia, httpRequestMediaPlayback, httpRequestMediaPlaybackSrc} from '../../http-service/HttpService';
+import { MediaRequest, HttpMediaSearchResponse, MediaPlayBackRequest } from "../../../types";
 import { useSongListStore } from "../../../stores/SongListContentStore/useSongListStore";
 
 export class MediaIPCChannel implements IPCChannel  {
 
     register = () => {
-        ipcMain.handle("media:search", async (_, query) => this.handleMediaSearch(query))
-    }
-
-    handleMediaStream = async (mediaId: string) => {
-        // TODO: Implement request to .NET backend to send media stream.
+        ipcMain.on("media:search", async (_, query) => this.handleMediaSearch(query))
+        ipcMain.on("media:playback", async (event, url: string, id: string) => this.handleMediaPlayback(event, url, id))
     }
     
     handleMediaSearch = async (query: string) => {
@@ -25,6 +22,20 @@ export class MediaIPCChannel implements IPCChannel  {
             setSongList(response.results);
         }
     }
+
+    handleMediaPlayback = async (event: IpcMainEvent, url: string, id: string) => {
+        console.log("Handling media playback request for URL:", url, "and ID:", id);
+        const request : MediaPlayBackRequest = {
+            url: url,
+            id: id
+        }
+        const response : string | null = await httpRequestMediaPlaybackSrc(request);
+        console.log(`Received response ${response}`);
+        event.sender.send("media:playback-result", response, id);
+    
+    }
+
+    
 }
 
  

@@ -14,8 +14,6 @@ export default function SearchBar(){
         
     }
 
-
-
     return(
         <div className="search-bar-div">
             <button id="search-button" onClick={() => handleSearch()}>

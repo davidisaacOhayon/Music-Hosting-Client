@@ -7502,7 +7502,9 @@ module.exports = {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   httpRequestMedia: () => (/* binding */ httpRequestMedia)
+/* harmony export */   httpRequestMedia: () => (/* binding */ httpRequestMedia),
+/* harmony export */   httpRequestMediaPlayback: () => (/* binding */ httpRequestMediaPlayback),
+/* harmony export */   httpRequestMediaPlaybackSrc: () => (/* binding */ httpRequestMediaPlaybackSrc)
 /* harmony export */ });
 /* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
 
@@ -7515,6 +7517,33 @@ __webpack_require__.r(__webpack_exports__);
 // AxiosPromise<T = any, D = any, P = any>
 // AxiosError<T = unknown, D = any, P = any>
 // CanceledError<T, D = any, P = any>
+const httpRequestMediaPlaybackSrc = async (query) => {
+    let data;
+    console.log("Requesting playback src for URL:", query.url, "and ID:", query.id);
+    try {
+        const response = await axios__WEBPACK_IMPORTED_MODULE_0__["default"].post("http://localhost:5000/Client/TestSrcUrl", { id: query.id, url: query.url });
+        data = response.data.message;
+    }
+    catch (error) {
+        console.log(`An error has occured retrieving Media Playback Source URL ${error}`);
+        return null;
+    }
+    return data;
+};
+const httpRequestMediaPlayback = async (query) => {
+    let data;
+    try {
+        data = await axios__WEBPACK_IMPORTED_MODULE_0__["default"].post("http://localhost:5000/Client/PlaybackSong", { id: query.id, url: query.url }, { responseType: "blob" })
+            .then((response) => {
+            return response.data;
+        });
+        return data;
+    }
+    catch (error) {
+        console.log(`An error has occured retrieving Media Playback Stream ${error}`);
+        return null;
+    }
+};
 const httpRequestMedia = async (query) => {
     console.log("calling request for");
     console.log(query.songName);
@@ -7549,7 +7578,9 @@ const httpRequestMedia = async (query) => {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   httpRequestMedia: () => (/* reexport safe */ _HttpService__WEBPACK_IMPORTED_MODULE_0__.httpRequestMedia)
+/* harmony export */   httpRequestMedia: () => (/* reexport safe */ _HttpService__WEBPACK_IMPORTED_MODULE_0__.httpRequestMedia),
+/* harmony export */   httpRequestMediaPlayback: () => (/* reexport safe */ _HttpService__WEBPACK_IMPORTED_MODULE_0__.httpRequestMediaPlayback),
+/* harmony export */   httpRequestMediaPlaybackSrc: () => (/* reexport safe */ _HttpService__WEBPACK_IMPORTED_MODULE_0__.httpRequestMediaPlaybackSrc)
 /* harmony export */ });
 /* harmony import */ var _HttpService__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./HttpService */ "./src/services/http-service/HttpService.ts");
 
@@ -7566,12 +7597,14 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   httpRequestMedia: () => (/* reexport safe */ _http_service__WEBPACK_IMPORTED_MODULE_0__.httpRequestMedia)
+/* harmony export */   httpRequestMedia: () => (/* reexport safe */ _http_service__WEBPACK_IMPORTED_MODULE_0__.httpRequestMedia),
+/* harmony export */   httpRequestMediaPlayback: () => (/* reexport safe */ _http_service__WEBPACK_IMPORTED_MODULE_0__.httpRequestMediaPlayback),
+/* harmony export */   httpRequestMediaPlaybackSrc: () => (/* reexport safe */ _http_service__WEBPACK_IMPORTED_MODULE_0__.httpRequestMediaPlaybackSrc)
 /* harmony export */ });
 /* harmony import */ var _http_service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./http-service */ "./src/services/http-service/index.ts");
 /* harmony import */ var _ipc_channels__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./ipc-channels */ "./src/services/ipc-channels/index.ts");
 /* harmony reexport (unknown) */ var __WEBPACK_REEXPORT_OBJECT__ = {};
-/* harmony reexport (unknown) */ for(const __WEBPACK_IMPORT_KEY__ in _ipc_channels__WEBPACK_IMPORTED_MODULE_1__) if(["default","httpRequestMedia"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) __WEBPACK_REEXPORT_OBJECT__[__WEBPACK_IMPORT_KEY__] = () => _ipc_channels__WEBPACK_IMPORTED_MODULE_1__[__WEBPACK_IMPORT_KEY__]
+/* harmony reexport (unknown) */ for(const __WEBPACK_IMPORT_KEY__ in _ipc_channels__WEBPACK_IMPORTED_MODULE_1__) if(["default","httpRequestMedia","httpRequestMediaPlayback","httpRequestMediaPlaybackSrc"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) __WEBPACK_REEXPORT_OBJECT__[__WEBPACK_IMPORT_KEY__] = () => _ipc_channels__WEBPACK_IMPORTED_MODULE_1__[__WEBPACK_IMPORT_KEY__]
 /* harmony reexport (unknown) */ __webpack_require__.d(__webpack_exports__, __WEBPACK_REEXPORT_OBJECT__);
 
 
@@ -7668,10 +7701,8 @@ __webpack_require__.r(__webpack_exports__);
 
 class MediaIPCChannel {
     register = () => {
-        electron__WEBPACK_IMPORTED_MODULE_0__.ipcMain.handle("media:search", async (_, query) => this.handleMediaSearch(query));
-    };
-    handleMediaStream = async (mediaId) => {
-        // TODO: Implement request to .NET backend to send media stream.
+        electron__WEBPACK_IMPORTED_MODULE_0__.ipcMain.on("media:search", async (_, query) => this.handleMediaSearch(query));
+        electron__WEBPACK_IMPORTED_MODULE_0__.ipcMain.on("media:playback", async (event, url, id) => this.handleMediaPlayback(event, url, id));
     };
     handleMediaSearch = async (query) => {
         const setSongList = _stores_SongListContentStore_useSongListStore__WEBPACK_IMPORTED_MODULE_2__.useSongListStore.getState().setSongList;
@@ -7682,6 +7713,16 @@ class MediaIPCChannel {
         if (response) {
             setSongList(response.results);
         }
+    };
+    handleMediaPlayback = async (event, url, id) => {
+        console.log("Handling media playback request for URL:", url, "and ID:", id);
+        const request = {
+            url: url,
+            id: id
+        };
+        const response = await (0,_http_service_HttpService__WEBPACK_IMPORTED_MODULE_1__.httpRequestMediaPlaybackSrc)(request);
+        console.log(`Received response ${response}`);
+        event.sender.send("media:playback-result", response, id);
     };
 }
 
@@ -18883,9 +18924,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var electron__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! electron */ "electron");
 /* harmony import */ var electron_squirrel_startup__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! electron-squirrel-startup */ "./node_modules/electron-squirrel-startup/index.js");
 /* harmony import */ var electron_squirrel_startup__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(electron_squirrel_startup__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var _services_http_service_HttpService__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./services/http-service/HttpService */ "./src/services/http-service/HttpService.ts");
-/* harmony import */ var _services__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./services */ "./src/services/index.ts");
-
+/* harmony import */ var _services__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./services */ "./src/services/index.ts");
 
 
 
@@ -18896,8 +18935,7 @@ if ((electron_squirrel_startup__WEBPACK_IMPORTED_MODULE_1___default())) {
 }
 const initializeIPCListeners = () => {
     console.log("Registering IPC channels");
-    const mediaIpc = new _services__WEBPACK_IMPORTED_MODULE_3__.MediaIPCChannel();
-    mediaIpc.register();
+    new _services__WEBPACK_IMPORTED_MODULE_2__.MediaIPCChannel().register();
 };
 const createWindow = () => {
     // Create the browser window.
@@ -18905,7 +18943,7 @@ const createWindow = () => {
         height: 600,
         width: 800,
         webPreferences: {
-            preload: '/Users/davidohayon/Desktop/Music-Hosting-Client/audify/.webpack/renderer/main_window/preload.cjs',
+            preload: 'C:\\Users\\david\\Desktop\\Music-Hosting-Client\\audify\\.webpack\\renderer\\main_window\\preload.cjs',
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: false
@@ -18919,17 +18957,17 @@ const createWindow = () => {
     // Open the DevTools.
     mainWindow.webContents.openDevTools();
 };
-// initializeIPCListeners();
-electron__WEBPACK_IMPORTED_MODULE_0__.ipcMain.on("media:search", async (_event, query) => {
-    console.log(`I got your ${query}`);
-    const request = {
-        songName: query
-    };
-    const response = await (0,_services_http_service_HttpService__WEBPACK_IMPORTED_MODULE_2__.httpRequestMedia)(request);
-    if (response) {
-        console.log(response.results);
-    }
-});
+initializeIPCListeners();
+// ipcMain.on("media:search", async (_event, query: string) => {
+//   console.log(`I got your ${query}`);
+//   const request : MediaRequest = {
+//     songName: query
+//   }
+//   const response : HttpMediaSearchResponse | null = await httpRequestMedia(request);
+//   if(response) {
+//     console.log(response.results);
+//   }
+// })
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.

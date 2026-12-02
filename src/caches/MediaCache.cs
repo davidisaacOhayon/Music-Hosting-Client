@@ -21,6 +21,15 @@ namespace caches
             this._cache.Add(id, info);
         }
 
+        public List<string> GetMediaCacheKeys()
+        {
+            return this._cache.Keys.ToList();
+        }
+
+        public string GetMediaPathById(string id)
+        {
+            return this._cache[id].filePath!;
+        }
         public Dictionary<string, MediaMetaData> GetMediaCache()
         {
             return this._cache;

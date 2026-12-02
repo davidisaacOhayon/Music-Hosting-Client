@@ -44,6 +44,16 @@ namespace types.common
         public string SongName {get; set;}
     }
 
+    public class PlaybackMediaRequest(){
+        [JsonPropertyName("id")]
+        public string Id {get; set;}
+
+        [JsonPropertyName("url")]
+
+        public string Url {get; set;}
+
+    }
+
     public class DownloadMediaRequest()
     {
         [JsonPropertyName("url")]

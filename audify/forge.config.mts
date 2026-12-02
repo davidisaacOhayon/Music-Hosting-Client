@@ -25,21 +25,27 @@ const config: ForgeConfig = {
   plugins: [
     new AutoUnpackNativesPlugin({}),
     new WebpackPlugin({
-      mainConfig,
-      renderer: {
+    devContentSecurityPolicy:
+        "default-src 'self' 'unsafe-inline' data:; " +
+        "script-src 'self' 'unsafe-eval' 'unsafe-inline' data:; " +
+        "media-src 'self' https: blob:; " +
+        "connect-src 'self' https:;",
+
+    mainConfig,
+    renderer: {
         config: rendererConfig,
         entryPoints: [
-          {
-            html: './src/index.html',
-            js: './src/renderer.ts',
-            name: 'main_window',
-            preload: {
-              js: './src/preload.ts',
+            {
+                html: './src/index.html',
+                js: './src/renderer.ts',
+                name: 'main_window',
+                preload: {
+                    js: './src/preload.ts',
+                },
             },
-          },
         ],
-      },
-    }),
+    },
+}),
     // Fuses are used to enable/disable various Electron functionality
     // at package time, before code signing the application
     new FusesPlugin({

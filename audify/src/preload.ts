@@ -10,6 +10,16 @@ const something: string = "Random"
 console.log("Preload is running");
 contextBridge.exposeInMainWorld('electronAPI', {
   setTitle: (title: string) => ipcRenderer.send('set-title', title),
-  searchMedia: (query: string) => ipcRenderer.send("media:search", query)
+  searchMedia: (query: string) => ipcRenderer.send("media:search", query),
+  requestPlaybackSrc: (url: string, id: string) => ipcRenderer.send("media:playback", url, id),
+  onResponsePlaybackSrc: (callback: (src: string | null, id : string | null) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, src: string | null, id: string | null) => {
+      callback(src, id);
+    }  
+
+    ipcRenderer.on("media:playback-result", listener);
+
+    return () => ipcRenderer.removeListener("media:playback-result", listener)
+  }
 })  
 console.log("electronAPI exposed");

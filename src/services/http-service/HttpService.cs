@@ -17,8 +17,11 @@ namespace controllers {
         
         private HttpClient _httpClient {get;}
 
-        public HttpService(HttpClient HttpClient) {
+        private readonly ILogger<HttpService> _logger;
+
+        public HttpService(HttpClient HttpClient, ILogger<HttpService> logger) {
             this._httpClient = HttpClient;
+            this._logger = logger;
         }
 
         public async Task<HttpResponseMessage> requestDownloadMedia(string url, string filePath)
@@ -67,6 +70,17 @@ namespace controllers {
             }
         
         }
+
+        public async Task<Stream> requestStream(string url)
+        {
+            HttpResponseMessage response = await this._httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+            
+            return await response.Content.ReadAsStreamAsync();
+        
+        }
+
         public async Task<bool> TestFunctionality() {
             if(this._httpClient != null) {
                 

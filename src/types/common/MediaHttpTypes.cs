@@ -32,6 +32,9 @@ namespace types.common
         [JsonPropertyName("url")]
         public string? Url {get; set; }
 
+        [JsonPropertyName("thumbnail")]
+        public string? Thumbnail {get; set;}
+
         public string? filePath {get; set;}
     }
 
@@ -39,6 +42,16 @@ namespace types.common
     {
         [JsonPropertyName("songName")]
         public string SongName {get; set;}
+    }
+
+    public class PlaybackMediaRequest(){
+        [JsonPropertyName("id")]
+        public string Id {get; set;}
+
+        [JsonPropertyName("url")]
+
+        public string Url {get; set;}
+
     }
 
     public class DownloadMediaRequest()

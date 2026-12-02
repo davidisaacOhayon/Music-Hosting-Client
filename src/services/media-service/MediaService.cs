@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using controllers;
 using types.common;
+using types.requests.media;
 using caches;
 namespace controllers
 {
@@ -13,10 +14,13 @@ namespace controllers
 
         private readonly MediaCache _mediaCache;
 
-        public MediaService(HttpService httpService, MediaCache mediaCache)
+        private readonly ILogger<MediaService> _logger;
+ 
+        public MediaService(HttpService httpService, MediaCache mediaCache, ILogger<MediaService> logger)
         {   
             this._mediaCache = mediaCache;
             this._httpService = httpService;
+            this._logger = logger;
         }   
 
         public async Task<MediaMetaData> GetMediaMetaData(string url)
@@ -47,13 +51,39 @@ namespace controllers
                 tempProcess.Kill();
                 await tempProcess.WaitForExitAsync();
             }
-            
-            
+                        
             return JsonSerializer.Deserialize<MediaMetaData>(output);
 
+        }
+
+        public async Task<string> RetrieveMediaAudioSourceUrl(string url)
+        {
+            
+            Process tempProcess = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = Path.Combine(Directory.GetCurrentDirectory(), "yt-dlp.exe"),
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false
+                }
+            };
+
+
+            tempProcess.StartInfo.ArgumentList.Add("-f");
+            tempProcess.StartInfo.ArgumentList.Add("bestaudio");
+            tempProcess.StartInfo.ArgumentList.Add("-g");
+            tempProcess.StartInfo.ArgumentList.Add(url);
+
+            tempProcess.Start();
+
+            string outputUrl = await tempProcess.StandardOutput.ReadToEndAsync();
+
+            return outputUrl;
 
         }
-       
+        
         public async Task<MediaMetaData> DownloadMediaBySourceURL(string url)
         {
  
@@ -109,7 +139,52 @@ namespace controllers
 
 
         }
-    
+
+        public async Task<string> RetrieveAudioStreamProgessive(string url)
+        {
+
+            this._logger.LogInformation($"Retrieving media audio url from {url}"); 
+
+            Process process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = Path.Combine(Directory.GetCurrentDirectory(), "yt-dlp.exe"),
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false
+                }
+            };
+
+            
+            process.StartInfo.ArgumentList.Add("-f");
+            process.StartInfo.ArgumentList.Add("bestaudio");
+            process.StartInfo.ArgumentList.Add("-o");
+            process.StartInfo.ArgumentList.Add("-");
+            process.StartInfo.ArgumentList.Add(url);
+
+            process.Start();
+
+            string outputUrl = process.StandardOutput.ReadToEnd();
+
+            if (!process.HasExited)
+            {  
+                await process.WaitForExitAsync();
+                process.Kill();
+            }   
+            this._logger.LogInformation($"Output Url is {outputUrl}"); 
+            return outputUrl;
+        }
+        
+        public FileStream RetrieveCachedMediaStream(string id)
+        {
+            string filePath = this._mediaCache.GetMediaPathById(id);
+
+            if (!File.Exists(filePath));
+
+            return new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 81920, useAsync: true);
+        }
+
         public async Task<string> RetrieveMediaSearch(string search)
         {
             Process tempProcess = new Process {StartInfo = new ProcessStartInfo
@@ -135,12 +210,11 @@ namespace controllers
 
             string stdOutput = await output;
             string stdError = await error;
+
+            // TODO: ERROR HANDLE
             
-        
             return stdOutput;
 
-       
-           
         }
     }   
 

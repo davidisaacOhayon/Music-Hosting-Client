@@ -1,0 +1,10 @@
+
+
+.song-item {
+    display: flex;
+    width: 300px;
+    height: 200px;
+    background-color: var(--var-gray-3);
+    justify-content: center;
+    align-items: center;
+}

@@ -1,1 +1,4 @@
-export * from "./Header";`nexport * from "./MainContainer";`nexport * from "./SearchBar";
+export * from "./Header";
+export * from "./MainContainer";
+export * from "./SearchBar";
+export * from "./SearchResultsContainer";

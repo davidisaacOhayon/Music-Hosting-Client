@@ -1,7 +1,13 @@
 
 
 .main-window{
-    background-color: var(--var-gray-1);
+    background-color: var(--var-gray-2);
     width: 100%;
     height: 100%;
+}
+.main-content{
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    width: 100%;
 }

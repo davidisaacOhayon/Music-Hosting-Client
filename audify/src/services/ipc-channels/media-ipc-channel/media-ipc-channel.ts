@@ -7,20 +7,17 @@ import { useSongListStore } from "../../../stores/SongListContentStore/useSongLi
 export class MediaIPCChannel implements IPCChannel  {
 
     register = () => {
-        ipcMain.on("media:search", async (_, query) => this.handleMediaSearch(query))
+        ipcMain.on("media:search", async (event, query) => this.handleMediaSearch(event, query))
         ipcMain.on("media:playback", async (event, url: string, id: string) => this.handleMediaPlayback(event, url, id))
     }
     
-    handleMediaSearch = async (query: string) => {
-        const setSongList = useSongListStore.getState().setSongList;
+    handleMediaSearch = async (event: IpcMainEvent, query: string) => {
         const mediaQuery: MediaRequest = {
             songName: query
         }
         const response : HttpMediaSearchResponse | null = await httpRequestMedia(mediaQuery);
 
-        if (response) {
-            setSongList(response.results);
-        }
+        event.sender.send("media:playback-result", response);
     }
 
     handleMediaPlayback = async (event: IpcMainEvent, url: string, id: string) => {

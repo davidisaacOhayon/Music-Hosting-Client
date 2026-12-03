@@ -1,4 +1,5 @@
 
+import { useSongListStore } from "../../stores";
 import searchLogo from "../../assets/components/searchbutton/search.svg";
 import "./searchbar.css";
 import {useState} from 'react';
@@ -9,8 +10,8 @@ export default function SearchBar(){
     const handleSearch = async () => {
 
         //TODO
-        const result = await window.electronAPI.searchMedia(search);
-        console.log(window.electronAPI);
+        const response = await window.electronAPI.searchMedia(search);
+        console.log(useSongListStore.getState().songList);
         
     }
 

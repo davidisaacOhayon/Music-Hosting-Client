@@ -2,7 +2,7 @@
 // See the Electron documentation for details on how to use preload scripts:
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 
-
+import type { MediaMetaData } from "./types";
 const {contextBridge, ipcRenderer} = require("electron");
 
 
@@ -20,6 +20,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on("media:playback-result", listener);
 
     return () => ipcRenderer.removeListener("media:playback-result", listener)
+  },
+  onResponseMediaSearch:(callback: (songList: MediaMetaData[]) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, songList: MediaMetaData[]) => {
+      callback(songList);
+    }  
+
+    ipcRenderer.on("media:search-result", listener);
+
+    return () => ipcRenderer.removeListener("media:search-result", listener);
   }
 })  
 console.log("electronAPI exposed");

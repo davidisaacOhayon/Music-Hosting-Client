@@ -17,28 +17,28 @@ import type { AxiosResponse } from 'axios';
 
 
 export const httpRequestMediaPlaybackSrc = async (query: MediaPlayBackRequest) : Promise<string | null> =>{
-    let data: string
+    let responseData: string
     console.log("Requesting playback src for URL:", query.url, "and ID:", query.id);
     try{
         const response = await axios.post<string>("http://localhost:5000/Client/TestSrcUrl", {id: query.id, url: query.url})
-        data = response.data.message;
+        responseData = response.data;
     } catch (error) {
         console.log(`An error has occured retrieving Media Playback Source URL ${error}`);
         return null;
     }
-    return data;
+    return responseData;
 }
 
 export const httpRequestMediaPlayback = async (query: MediaPlayBackRequest) : Promise<Blob | null> =>{
-    let data: Blob
+    let responseData: Blob
     
     try {
-        data = await axios.post("http://localhost:5000/Client/PlaybackSong", {id: query.id, url: query.url}, {responseType: "blob"})
+        responseData = await axios.post("http://localhost:5000/Client/PlaybackSong", {id: query.id, url: query.url}, {responseType: "blob"})
         .then((response) => {
                 return response.data;
         })
         
-        return data;
+        return responseData;
       
     } catch (error) {
         console.log(`An error has occured retrieving Media Playback Stream ${error}`);
@@ -51,9 +51,9 @@ export const httpRequestMediaPlayback = async (query: MediaPlayBackRequest) : Pr
 export const httpRequestMedia = async (query: MediaRequest) : Promise<HttpMediaSearchResponse | null> => {
     console.log("calling request for");
     console.log(query.songName);
-    let data: HttpMediaSearchResponse;
+    let responseData: HttpMediaSearchResponse;
     try{
-        data = await axios.post('http://localhost:5000/Client/SearchSong', {
+        responseData = await axios.post('http://localhost:5000/Client/SearchSong', {
             songName: query.songName
         })
         .then( (response) => {if (response.data) {
@@ -61,7 +61,7 @@ export const httpRequestMedia = async (query: MediaRequest) : Promise<HttpMediaS
             return response.data;
         }})
 
-        return data;
+        return responseData;
        
     } catch (error) {
         console.log();

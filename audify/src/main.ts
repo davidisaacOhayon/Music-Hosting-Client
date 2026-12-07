@@ -48,20 +48,6 @@ mainWindow.webContents.on(
 
   initializeIPCListeners();
 
-  // ipcMain.on("media:search", async (_event, query: string) => {
-  //   console.log(`I got your ${query}`);
-  //   const request : MediaRequest = {
-  //     songName: query
-  //   }
-
-  //   const response : HttpMediaSearchResponse | null = await httpRequestMedia(request);
-  //   if(response) {
-  //     console.log(response.results);
-  //   }
-
-
-  // })
-
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.

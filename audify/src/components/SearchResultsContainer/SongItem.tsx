@@ -1,5 +1,5 @@
 
-import "./songItem.css";
+import "./SearchResults.css";
 
 interface SongItemProps{
     songId: string,

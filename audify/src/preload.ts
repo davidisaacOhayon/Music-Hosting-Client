@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
     return () => ipcRenderer.removeListener("media:playback-result", listener)
   },
-  onResponseMediaSearch:(callback: (songList: MediaMetaData[]) => void) => {
+  onResponseSearchMedia:(callback: (songList: MediaMetaData[]) => void) => {
     const listener = (_event: Electron.IpcRendererEvent, songList: MediaMetaData[]) => {
       callback(songList);
     }  

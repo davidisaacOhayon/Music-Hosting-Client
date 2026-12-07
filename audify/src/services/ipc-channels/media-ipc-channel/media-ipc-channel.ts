@@ -16,8 +16,7 @@ export class MediaIPCChannel implements IPCChannel  {
             songName: query
         }
         const response : HttpMediaSearchResponse | null = await httpRequestMedia(mediaQuery);
-
-        event.sender.send("media:playback-result", response);
+        event.sender.send("media:search-result", response?.results);
     }
 
     handleMediaPlayback = async (event: IpcMainEvent, url: string, id: string) => {

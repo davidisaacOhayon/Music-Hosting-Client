@@ -5,6 +5,7 @@ import type {MediaMetaData} from '../../types/http-request-type/httptypes';
 interface SongListStore {
     songList: MediaMetaData[];
     hasSearched: boolean;
+    songTitleSearched: string;
     setSongList: (songList: MediaMetaData[]) => void;
     setHasSearched: (hasSearched: boolean) => void;
 }
@@ -13,6 +14,7 @@ interface SongListStore {
 export const useSongListStore = create<SongListStore>((set) => ({
     songList: [],
     hasSearched: false,
+    songTitleSearched: "",
     setSongList: (songList: MediaMetaData[]) => {
         set(() => ({songList}));
     },

@@ -5,22 +5,25 @@ import "./searchbar.css";
 import {useState} from 'react';
 export default function SearchBar(){ 
 
-    const [search, setSearch] = useState("");
+    const [searchArg, setSearchArg] = useState("");
+    const hasSearched = useSongListStore((state) => state.hasSearched);
+    const setHasSearched = useSongListStore((state) => state.setHasSearched);
 
-    const handleSearch = async () => {
+    const handleSearch = async (searchQuery: string) => {
 
         //TODO
-        const response = await window.electronAPI.searchMedia(search);
+        const response = await window.electronAPI.searchMedia(searchQuery);   
+        setHasSearched(true);
         console.log(useSongListStore.getState().songList);
         
     }
 
     return(
         <div className="search-bar-div">
-            <button id="search-button" onClick={() => handleSearch()}>
+            <button id="search-button" onClick={() => handleSearch(searchArg)}>
                 <img src={searchLogo}></img>
             </button>
-            <input onChange={(self) => setSearch(self.target.value) }type="text" name="" placeholder="Enter a song to search."></input>
+            <input onChange={(self) => setSearchArg(self.target.value) }type="text" name="" placeholder="Enter a song to search."></input>
         </div>
 
     )

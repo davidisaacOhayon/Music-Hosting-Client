@@ -1,6 +1,8 @@
 import { useSongListStore } from "../../stores"
-import {useMemo} from 'react';
+import {useEffect, useMemo} from 'react';
 import SongItem from "./SongItem";
+import { MediaMetaData } from "../../types/";
+import { IpcMainEvent } from "electron/utility";
 
 interface SearchResultsContainerProps {
     searchTitle: string
@@ -9,22 +11,33 @@ interface SearchResultsContainerProps {
 
 export default function SearchResultsContainer({searchTitle} : SearchResultsContainerProps) {
 
-    const songListStore = useSongListStore((state) => state.songList);
+    const songList = useSongListStore((state) => state.songList);
+    const hasSearched = useSongListStore((state) => state.hasSearched);
+
+    useEffect(() => {
+        const unsubscribe = window.electronAPI.onResponseSearchMedia((songList: MediaMetaData[]) => {
+            useSongListStore.getState().setSongList(songList);
+        });
+        return unsubscribe;
+    }, []);
+
     const songListContent = useMemo(() => {
-        if (songListStore.length > 0) {
-            return (
+        if (songList.length > 0) {
+            return songList.map((songItem) => {
+                return (
+                    <SongItem songId={songItem.id} songTitle={songItem.title} songUrl={songItem.url}/>
+                )
+            })
+
+        }
+        return (
                 <div>
                     <h1>No Results Found for {searchTitle} </h1>
                 </div>
-            )
-        }
+        )
+        
 
-        songListStore.map((songItem) => {
-            return (
-                <SongItem songId={songItem.id} songTitle={songItem.title} songUrl={songItem.url}/>
-            )
-        })
-    }, [songListStore])
+    }, [songList])
 
 
     return( 
